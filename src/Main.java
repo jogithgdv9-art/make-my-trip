@@ -1,92 +1,79 @@
 /**
- * UseCase2RoomInitialization
+ * UseCase3InventorySetup
  *
- * This class demonstrates object-oriented design using abstraction,
- * inheritance, and polymorphism for a Hotel Booking System.
+ * This class demonstrates centralized inventory management
+ * using HashMap for storing and updating room availability.
  *
  * @author Jogith
- * @version 2.1
+ * @version 3.1
  */
 
-// Abstract class
-abstract class Room {
-    protected String roomType;
-    protected int beds;
-    protected double price;
+import java.util.HashMap;
+import java.util.Map;
 
-    // Constructor
-    public Room(String roomType, int beds, double price) {
-        this.roomType = roomType;
-        this.beds = beds;
-        this.price = price;
+// Inventory Class (Single Source of Truth)
+class RoomInventory {
+
+    private HashMap<String, Integer> inventory;
+
+    // Constructor - initialize inventory
+    public RoomInventory() {
+        inventory = new HashMap<>();
+
+        // Register room types with availability
+        inventory.put("Single Room", 5);
+        inventory.put("Double Room", 3);
+        inventory.put("Suite Room", 2);
     }
 
-    // Method to display room details
-    public void displayRoomDetails() {
-        System.out.println("Room Type: " + roomType);
-        System.out.println("Beds: " + beds);
-        System.out.println("Price per night: ₹" + price);
+    // Get availability of a specific room type
+    public int getAvailability(String roomType) {
+        return inventory.getOrDefault(roomType, 0);
     }
-}
 
-// Single Room class
-class SingleRoom extends Room {
-
-    public SingleRoom() {
-        super("Single Room", 1, 2000.0);
+    // Update availability (controlled modification)
+    public void updateAvailability(String roomType, int newCount) {
+        if (inventory.containsKey(roomType)) {
+            inventory.put(roomType, newCount);
+        } else {
+            System.out.println("Room type not found: " + roomType);
+        }
     }
-}
 
-// Double Room class
-class DoubleRoom extends Room {
+    // Display full inventory
+    public void displayInventory() {
+        System.out.println("---- Current Room Inventory ----\n");
 
-    public DoubleRoom() {
-        super("Double Room", 2, 3500.0);
-    }
-}
-
-// Suite Room class
-class SuiteRoom extends Room {
-
-    public SuiteRoom() {
-        super("Suite Room", 3, 6000.0);
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
+            System.out.println("Room Type: " + entry.getKey());
+            System.out.println("Available: " + entry.getValue());
+            System.out.println();
+        }
     }
 }
 
 // Main Application Class
-public class UseCase2RoomInitialization {
+public class UseCase3InventorySetup {
 
     public static void main(String[] args) {
 
         System.out.println("=====================================");
         System.out.println("   Welcome to Book My Stay App");
-        System.out.println("   Hotel Booking System v2.1");
+        System.out.println("   Hotel Booking System v3.1");
         System.out.println("=====================================\n");
 
-        // Create room objects (Polymorphism)
-        Room single = new SingleRoom();
-        Room doubleRoom = new DoubleRoom();
-        Room suite = new SuiteRoom();
+        // Initialize inventory
+        RoomInventory inventory = new RoomInventory();
 
-        // Static availability variables
-        int singleAvailable = 5;
-        int doubleAvailable = 3;
-        int suiteAvailable = 2;
+        // Display initial inventory
+        inventory.displayInventory();
 
-        // Display room details and availability
-        System.out.println("---- Room Details ----\n");
+        // Example: Update availability
+        System.out.println("Updating availability...\n");
+        inventory.updateAvailability("Single Room", 4);
 
-        single.displayRoomDetails();
-        System.out.println("Available: " + singleAvailable);
-        System.out.println();
-
-        doubleRoom.displayRoomDetails();
-        System.out.println("Available: " + doubleAvailable);
-        System.out.println();
-
-        suite.displayRoomDetails();
-        System.out.println("Available: " + suiteAvailable);
-        System.out.println();
+        // Display updated inventory
+        inventory.displayInventory();
 
         System.out.println("Application executed successfully!");
     }
